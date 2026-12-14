@@ -48,7 +48,7 @@ function card(r, og = false) {
   text(
     r.mode +
       " ／ " +
-      (r.slot ? "下3桁抽選" : "TIME UP") +
+      (r.slot ? "ゲーム結果" : "TIME UP") +
       "　" +
       (r.award || ""),
     538,

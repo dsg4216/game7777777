@@ -191,7 +191,7 @@ function reveal(ms, test = false, random = Math.random) {
 function finish(r) {
   screen("result");
   celebrate(r);
-  $("label").textContent = r.slot ? "下3桁抽選" : mode;
+  $("label").textContent = r.slot ? "ゲーム結果" : mode;
   $("sub").textContent = r.test
     ? "TEST PLAY"
     : r.timeout

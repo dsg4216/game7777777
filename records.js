@@ -43,13 +43,7 @@ function help() {
   openPanel(
     "遊び方",
     `<p>体内時計で <b>${seconds(cfg.target)} 秒</b> を狙おう！<br>① モードを選んで START<br>② 数字が消えても心の中でカウント<br>③ ここだと思ったら STOP！</p>
- <p>ランクとベストは実測だけで決定。リールは小数第3位まで実測（切り捨て）、残り3桁は独立抽選。7.777777でJACKPOT！</p>
- <details><summary>各桁の7出現率</summary>${Object.entries(cfg.chances)
-   .map(
-     ([name, [rate]]) =>
-       (name === "normal" ? "C以下" : name) + "　" + rate + "%",
-   )
-   .join("<br>")}</details>
+ <p>ゲーム結果で7が7つ揃えばJACKPOT！<br>ランクと自己ベストは実測タイムで決まります。</p>
  <p>PCではスペースキーでも操作できます。<br>演出はタップでスキップ。15秒で終了し、画面を離れると中断します。</p>
  <details><summary>ランクと絶対誤差</summary>${cfg.ranks.map(([n, k, t]) => k + "　" + (isFinite(n) ? n + "ms以内" : "それ以上") + "　" + t).join("<br>")}</details>
  <p>計測の細かさは端末・ブラウザによって異なります。記録はこの端末内に保存されます。</p>
@@ -64,7 +58,7 @@ function help() {
 function records(name) {
   const s = stats(name);
   const list = (title, items) =>
-    `<details><summary>${title}</summary>${items.map((r, i) => `<p>${i + 1}. ${seconds(r.ms)} 秒　${r.rank}<br>${r.slot ? "抽選 " + r.slot + " " + r.award + "<br>" : ""}<small>${delta(r)} 秒 ／ ${new Date(r.date).toLocaleString("ja-JP")}</small></p>`).join("") || "記録なし"}</details>`;
+    `<details><summary>${title}</summary>${items.map((r, i) => `<p>${i + 1}. ${seconds(r.ms)} 秒　${r.rank}<br>${r.slot ? "ゲーム結果 " + r.slot + " " + r.award + "<br>" : ""}<small>${delta(r)} 秒 ／ ${new Date(r.date).toLocaleString("ja-JP")}</small></p>`).join("") || "記録なし"}</details>`;
   openPanel(
     "記録一覧",
     `<select aria-label="モード" id="filter">${Object.keys(cfg.modes)
