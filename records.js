@@ -12,9 +12,30 @@ const renamed = new Map([
   ["気が早すぎる！", "GOOD WAKE UP BOO！"],
   ["もしかして忘れてる？", "これからも、いてよね…？"],
 ]);
+// Before reels were introduced, the displayed result was the measured time.
+function gameTime(r) {
+  return r.slot || (r.ms / 1000).toFixed(6);
+}
+function gameError(r) {
+  // Compare integer display units so equal distances on either side tie.
+  return Math.abs(
+    Number(gameTime(r).replace(".", "")) - Math.round(cfg.target * 1000),
+  );
+}
+function bestTen(entries) {
+  return entries.sort((a, b) => gameError(a) - gameError(b)).slice(0, 10);
+}
 for (const mode of Object.keys(cfg.modes)) {
   const s = data[mode];
   if (!s) continue;
+  if (!s.rankedByGameTime) {
+    const saved = new Map();
+    for (const r of [...s.top, ...s.recent]) {
+      saved.set([r.date, r.ms, r.slot].join("/"), r);
+    }
+    s.top = bestTen([...saved.values()]);
+    s.rankedByGameTime = true;
+  }
   s.secrets = s.secrets.map((name) => renamed.get(name) || name);
   for (const [count, title] of Object.entries(cfg.milestones)) {
     if (s.count >= Number(count) && !s.secrets.includes(title))
@@ -28,6 +49,7 @@ function save() {
 }
 function stats(name) {
   return (data[name] ??= {
+    rankedByGameTime: true,
     count: 0,
     total: 0,
     ranks: {},
@@ -40,7 +62,7 @@ function record(r) {
   const s = stats(r.mode);
   if (r.secret && !s.secrets.includes(r.secret)) s.secrets.push(r.secret);
   if (!r.timeout) {
-    r.fresh = !s.count || r.error < s.top[0].error;
+    r.fresh = !s.top.length || gameError(r) < gameError(s.top[0]);
     s.count++;
     r.milestone = cfg.milestones[s.count];
     if (r.milestone && !s.secrets.includes(r.milestone))
@@ -50,7 +72,7 @@ function record(r) {
     s.total += r.error;
     s.ranks[r.rank] = (s.ranks[r.rank] || 0) + 1;
     s.recent = [r, ...s.recent].slice(0, 10);
-    s.top = [...s.top, r].sort((a, b) => a.error - b.error).slice(0, 10);
+    s.top = bestTen([...s.top, r]);
   }
   save();
 }
@@ -64,7 +86,7 @@ function help() {
   openPanel(
     "遊び方",
     `<p>体内時計で <b>${seconds(cfg.target)} 秒</b> を狙おう！<br>① モードを選んで START<br>② 数字が消えても心の中でカウント<br>③ ここだと思ったら STOP！</p>
- <p>ゲーム結果で7が7つ揃えばJACKPOT！<br>ランクと自己ベストは実測タイムで決まります。</p>
+ <p>ゲーム結果で7が7つ揃えばJACKPOT！<br>自己ベストはゲーム結果が目標に最も近い記録です。ランクは実測タイムで決まります。</p>
  <p>PCではスペースキーでも操作できます。<br>演出はタップでスキップ。15秒で終了し、画面を離れると中断します。</p>
  <p>記録はこの端末内に保存されます。</p>
  <label><input type="checkbox" id="quiet" ${data.quiet ? "checked" : ""}> 演出を短縮する</label>`,
@@ -78,7 +100,7 @@ function help() {
 function records(name) {
   const s = stats(name);
   const list = (title, items) =>
-    `<details><summary>${title}</summary>${items.map((r, i) => `<p>${i + 1}. ${seconds(r.ms)} 秒　${r.rank}<br>${r.slot ? "ゲーム結果 " + r.slot + " " + r.award + "<br>" : ""}<small>${delta(r)} 秒 ／ ${new Date(r.date).toLocaleString("ja-JP")}</small></p>`).join("") || "記録なし"}</details>`;
+    `<details><summary>${title}</summary>${items.map((r, i) => `<p>${i + 1}. ${gameTime(r)} 秒　${r.rank}<br>${r.award ? r.award + "<br>" : ""}<small>実測 ${seconds(r.ms)} 秒<br>実測誤差 ${delta(r)} 秒<br>${new Date(r.date).toLocaleString("ja-JP")}</small></p>`).join("") || "記録なし"}</details>`;
   openPanel(
     "記録一覧",
     `<select aria-label="モード" id="filter">${Object.keys(cfg.modes)
@@ -87,7 +109,7 @@ function records(name) {
           "<option " + (m === name ? "selected" : "") + ">" + m + "</option>",
       )
       .join("")}</select>
- <p>自己ベスト　${s.count ? seconds(s.top[0].ms) + " 秒 " + s.top[0].rank : "—"}<br>JACKPOT　${s.jackpots || 0} 回<br>通算 ${s.count} 回 ／ 平均絶対誤差 ${s.count ? (s.total / s.count).toFixed(3) + " ms" : "—"}</p>
+ <p>自己ベスト　${s.count ? gameTime(s.top[0]) + " 秒 " + s.top[0].rank : "—"}<br>JACKPOT　${s.jackpots || 0} 回<br>通算 ${s.count} 回 ／ 平均絶対誤差（実測） ${s.count ? (s.total / s.count).toFixed(3) + " ms" : "—"}</p>
  <details><summary>ランク別獲得回数</summary>${cfg.ranks.map(([, k]) => k + "　" + (s.ranks[k] || 0) + "回").join("<br>")}</details>
  ${list("直近10回", s.recent)}${list("ベスト10", s.top)}
  <details><summary>隠し称号　${s.secrets.length} / ${cfg.secrets.length + 2 + cfg.awards.length + Object.keys(cfg.milestones).length}</summary><div id="secrets"></div></details>

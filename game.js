@@ -43,7 +43,7 @@ function display(value) {
 function best() {
   const b = stats(mode).top[0];
   return (
-    "自己ベスト　" + (b ? seconds(b.ms) + " 秒　" + b.rank : "--.------ 秒")
+    "自己ベスト　" + (b ? gameTime(b) + " 秒　" + b.rank : "--.------ 秒")
   );
 }
 function home() {
