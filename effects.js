@@ -131,7 +131,7 @@ function spin(r, done) {
     });
   }, 140);
   const delay = (i) =>
-    390 + i * 215 + (i >= split ? 490 : 0) + (run >= 6 && i === 6 ? 450 : 0);
+    390 + i * 215 + (i >= split ? 490 : 0) + (run >= 6 && i === 6 ? 690 : 0);
   for (let t = 150; t < delay(nums.length - 1); t += 80)
     later(() => tone([160], 0, 0.045, "triangle"), t);
   reels.forEach((b, i) =>
@@ -155,6 +155,7 @@ function spin(r, done) {
           ),
         );
       if (i >= run) return;
+      $("chant").textContent = cfg.lyrics.chain[i];
       b.classList.add("lit");
       if (i === 1) burst(14, true);
       if (i === 2) body.classList.add("lights");

@@ -21,9 +21,12 @@ function judge(ms) {
   const [, rank, title, color] = cfg.ranks.find(([limit]) => error <= limit);
   return { mode, ms, diff, error, rank, title, color, date: Date.now() };
 }
+const pick = (lines) => lines[Math.floor(Math.random() * lines.length)];
 function screen(next) {
+  $("cue").textContent = next === "home" ? "ARE YOU READY?" : "";
   state = body.dataset.state = next;
-  for (const id of ["home", "play", "result"]) $(id).hidden = id !== next;
+  for (const id of ["home", "play", "spin", "result"])
+    $(id).hidden = id !== next;
   $("sound").disabled = next === "play";
 }
 function display(value) {
@@ -78,7 +81,7 @@ function begin(now) {
   start = now;
   wall = Date.now();
   screen("play");
-  $("play").textContent = "自分の感覚でストップ！";
+  $("play").textContent = pick(cfg.lyrics.start);
   action.textContent = "STOP";
   links.innerHTML = '<button id="cancel">中断する</button>';
   $("cancel").onclick = abort;
@@ -98,7 +101,7 @@ function tick() {
   if (ms >= cfg.modes[mode]) {
     display("?.??????");
     $("play").innerHTML =
-      "<strong>● 計測中</strong><br>ここだと思ったら STOP！";
+      "<strong>● 計測中</strong><br>" + pick(cfg.lyrics.hidden);
     return;
   }
   display(seconds(ms));
@@ -209,6 +212,7 @@ function reveal(ms, test = false, random = Math.random) {
   if (!r.timeout) drawSlot(r, random);
   if (!test) record(r);
   screen("spin");
+  $("chant").textContent = cfg.lyrics.stop;
   tone([330, 220]);
   $("label").textContent = mode;
   $("sub").textContent = "RESULT";
@@ -221,6 +225,8 @@ function reveal(ms, test = false, random = Math.random) {
 function finish(r) {
   screen("result");
   celebrate(r);
+  $("cue").textContent =
+    r.milestone || (r.fresh ? cfg.lyrics.best : pick(cfg.lyrics.retry));
   $("label").textContent = r.slot ? "ゲーム結果" : mode;
   $("sub").textContent = r.test
     ? "TEST PLAY"
@@ -288,6 +294,15 @@ $("sound").onclick = () => {
 };
 body.dataset.quiet = !!data.quiet;
 decorate();
+cfg.lyrics.background.forEach((line, i) => {
+  const word = document.createElement("div");
+  word.className = "lyric";
+  word.setAttribute("aria-hidden", "true");
+  word.textContent = line;
+  word.style.top = [13, 30, 47, 60, 82, 89][i] + "%";
+  word.style[i % 2 ? "right" : "left"] = "4%";
+  $("decor").append(word);
+});
 soundLabel();
 home();
 if (
