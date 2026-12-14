@@ -85,5 +85,5 @@ const cfg = {
   intent: "https://twitter.com/intent/tweet",
   tags: "#HeyMommy #ヘイマミー #7777777チャレンジ",
   post: (r) =>
-    `🎰 Hey!ぴったり #7777777チャレンジ ！\n⏱ 実測：${seconds(r.ms)}秒\n🎯 誤差：${delta(r)}秒\n🏆 ${r.rank}｜${r.mode}\n👑 ${r.title}\nちょっとの魔法で✨\nARE YOU READY？`,
+    `🎰 Hey!ぴったり #7777777チャレンジ ！\n⏱ 実測：${seconds(r.ms)}秒\n🎯 誤差：${delta(r)}秒\n🏆ランク： ${r.rank}｜レベル：${r.mode}\n👑 ${r.title}\nちょっとの魔法で✨\nARE YOU READY？`,
 };
