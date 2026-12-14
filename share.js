@@ -125,7 +125,7 @@ function drawResult(ctx, r) {
   star(921, 83, 46, blue, 4);
 
   // Reels use the game result, never the measured time for the rank.
-  const { value: score, run } = reelResult(r);
+  const score = r.slot || seconds(r.ms);
   const count = score.length - 1;
   const width = 962 / count;
   box(48, 307, 1104, 328, 62, ink);
@@ -139,7 +139,6 @@ function drawResult(ctx, r) {
     }
   }
   let x = 99;
-  let reelIndex = 0;
   for (const digit of score) {
     if (digit === ".") {
       ctx.beginPath();
@@ -150,16 +149,16 @@ function drawResult(ctx, r) {
     }
     box(x + 4, 338, width - 8, 224, 15, "#e0daed");
     box(x + 4, 352, width - 8, 195, 12, white);
-    const lit = reelIndex < run;
-    const color = lit ? pink : ink;
-    ctx.save();
-    if (lit) {
-      ctx.shadowColor = "#ffc400";
-      ctx.shadowBlur = 20;
-    }
-    label(digit, x + width / 2, 461, 205, width - 23, color, 6, color);
-    ctx.restore();
-    reelIndex++;
+    label(
+      digit,
+      x + width / 2,
+      461,
+      205,
+      width - 23,
+      digit === "7" ? pink : ink,
+      6,
+      digit === "7" ? pink : ink,
+    );
     x += width;
   }
   const headline = r.jackpot ? "JACKPOT!!" : r.slot ? "ゲーム結果" : "TIME UP";

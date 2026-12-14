@@ -100,13 +100,10 @@ function burst(count, stars = false) {
   }
   raf = requestAnimationFrame(draw);
 }
-function reelResult(r) {
-  const value = r.slot || seconds(r.ms);
-  const nums = value.replace(".", "");
-  return { value, nums, run: nums.match(/^7*/)[0].length };
-}
 function spin(r, done) {
-  const { value, nums, run } = reelResult(r);
+  const value = r.slot || seconds(r.ms),
+    nums = value.replace(".", ""),
+    run = nums.match(/^7*/)[0].length;
   const reels = Array.from($("digits").querySelectorAll("b"));
   const split = nums.length - 3;
   const [, call, color] = cfg.chances[r.rank] || cfg.chances.normal;
@@ -115,7 +112,7 @@ function spin(r, done) {
     clearJobs();
     display(value);
     reels.forEach((b, i) => {
-      b.className = i < run ? "lit" : "";
+      b.className = nums[i] === "7" ? "lit" : "";
     });
     done();
   };
@@ -157,9 +154,9 @@ function spin(r, done) {
             (i < run ? i : 0) + 1,
           ),
         );
+      if (nums[i] === "7") b.classList.add("lit");
       if (i >= run) return;
       $("chant").textContent = cfg.lyrics.chain[i];
-      b.classList.add("lit");
       if (i === 1) burst(14, true);
       if (i === 2) body.classList.add("lights");
       if (i === 3) body.classList.add("rainbow");
