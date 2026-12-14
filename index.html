@@ -57,7 +57,23 @@
         <button id="help">遊び方</button><button id="history">記録一覧</button>
       </nav>
     </main>
-    <footer>Hey!Mommy! 非公式ファンコンテンツ</footer>
+    <footer>
+      Hey!Mommy! 非公式ファンコンテンツ
+      <button id="about" aria-haspopup="dialog">このゲームについて</button>
+    </footer>
+    <template id="aboutContent">
+      <article class="about">
+        <p>Hey!Mommy!（ヘイマミー）の楽曲「7777777」をモチーフに、ファンが制作した<b>非公式のゲーム</b>です。</p>
+        <h4>リールの数字の決まり方</h4>
+        <p>小数第3位までは実測タイムを使い、<b>小数第4〜6位は1桁ずつ抽選</b>します。Bランク以上では、ランクが上がるほど、7が出やすくなります。</p>
+        <div class="example" aria-label="例。7.779までが実測、最後の707が抽選">
+          <div>7.779<small>実測</small></div><div>707<small>抽選</small></div>
+        </div>
+        <p>ランク・誤差・自己ベストは、抽選前の実測タイムで決まります。15秒で時間切れになった場合は抽選しません。</p>
+        <h4>お問い合わせ</h4>
+        <p>ゲームへのご意見や不具合のご連絡は、Xの <a href="https://x.com/zdugngn" target="_blank" rel="noopener noreferrer">@zdugngn</a> までお願いします。</p>
+      </article>
+    </template>
     <canvas id="fx"></canvas>
     <dialog id="modal"></dialog>
     <script src="config.js"></script>

@@ -322,6 +322,10 @@ document.onvisibilitychange = () => {
 };
 window.onpagehide = abort;
 window.onblur = abort;
+$("about").onclick = () => {
+  openPanel("このゲームについて", $("aboutContent").innerHTML);
+  modal.scrollTop = 0;
+};
 $("sound").onclick = () => {
   data.sound = !data.sound;
   save();
