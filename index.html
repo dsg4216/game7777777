@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>ぴったり7777777チャレンジ！</title>
+    <meta
+      name="description"
+      content="体内時計で7.777777秒を狙おう！Hey!Mommy! 非公式ファンゲーム"
+    />
+    <meta property="og:title" content="ぴったり7777777チャレンジ！" />
+    <meta
+      property="og:description"
+      content="あなたの体内時計、どこまで7を揃えられる？"
+    />
+    <meta property="og:url" content="https://dsg4216.github.io/game7777777/" />
+    <meta property="og:image" content="https://dsg4216.github.io/game7777777/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="decor"></div>
+    <header>
+      <strong
+        ><img src="icon.svg" alt="" /> Hey!Mommy!
+        <small>FAN GAME</small></strong
+      ><button id="sound"></button>
+    </header>
+    <main>
+      <h1 aria-label="ぴったり7777777チャレンジ！">
+        <div id="label">ぴったり</div>
+        <div id="machine"><div id="digits"></div></div>
+        <div id="sub">チャレンジ！</div>
+      </h1>
+      <section id="home">
+        <p>あなたの体内時計、どこまで<span>7</span>を揃えられる？</p>
+        <h2>MODE SELECT</h2>
+        <div id="modes"></div>
+        <div id="best"></div>
+      </section>
+      <section id="play" hidden>自分の感覚でストップ！</section>
+      <section id="result" hidden aria-live="polite"></section>
+      <button id="action">START</button>
+      <nav id="links">
+        <button id="help">遊び方</button><button id="history">記録一覧</button>
+      </nav>
+    </main>
+    <footer>Hey!Mommy! 非公式ファンコンテンツ</footer>
+    <canvas id="fx"></canvas>
+    <dialog id="modal"></dialog>
+    <script src="config.js"></script>
+    <script src="effects.js"></script>
+    <script src="records.js"></script>
+    <script src="share.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
