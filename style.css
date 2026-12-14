@@ -649,4 +649,40 @@ body[data-quiet="true"] * {
 #result p {
   font-size: 0.92em;
 }
-[data-state="spin"] h1 {margin-bottom:54em}
+[data-state="spin"] h1 {
+  margin-bottom: 54em;
+}
+#marquee {
+  border-radius: 4em;
+  overflow: hidden;
+  background:
+    radial-gradient(circle, #fffde178 0.92em, transparent 1.1em) left 0 center /
+      4% 17.5% repeat-y,
+    radial-gradient(circle, #fffde178 0.92em, transparent 1.1em) right 0
+      center / 4% 17.5% repeat-y;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+[data-state="play"] #machine:before,
+[data-state="play"] #machine:after {
+  opacity: 0.45;
+}
+#marquee div {
+  position: absolute;
+  width: 2.4em;
+  height: 2.4em;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  box-shadow:
+    0 0 1em 0.6em #ffdf28,
+    0 0 2em 0.3em white;
+}
+[data-state="play"] #action {
+  filter: brightness(calc(1 + var(--pulse, 0) * 0.24))
+    drop-shadow(0 0 calc(var(--pulse, 0) * 0.38em) #ff3679);
+}
+[data-state="play"] #label {
+  margin-bottom: 0;
+}

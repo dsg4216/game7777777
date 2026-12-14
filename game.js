@@ -85,6 +85,7 @@ function begin(now) {
   $("label").textContent = mode;
   $("sub").textContent = "目標 " + seconds(cfg.target) + " 秒";
   tone([660, 990]);
+  if (!reduced()) startMarquee();
   tick();
   alarm = setTimeout(
     () => stop(Math.max(start + cfg.limit, performance.now())),
@@ -98,41 +99,70 @@ function tick() {
     display("?.??????");
     $("play").innerHTML =
       "<strong>● 計測中</strong><br>ここだと思ったら STOP！";
-    if (!reduced()) drift();
     return;
   }
   display(seconds(ms));
   frame = requestAnimationFrame(tick);
 }
-// Each glow travels independently, without a loop or progress cue.
-function drift() {
-  const cells = Array.from($("digits").querySelectorAll("b"));
-  for (const cell of cells) {
-    if (!cell.animate) continue;
-    const move = () => {
-      if (state !== "play" || !cell.isConnected) return;
-      const tint = Math.random() < 0.5 ? "#ff8abc" : "#53e5ef";
-      const glow = cell.animate(
-        [
-          { boxShadow: "inset 0 0 0 transparent" },
-          {
-            boxShadow: "inset 0 0 5em " + tint,
-            offset: 0.25 + Math.random() * 0.5,
-          },
-          { boxShadow: "inset 0 0 0 transparent" },
-        ],
-        {
-          duration: 850 + Math.random() * 1800,
-          delay: Math.random() * 600,
-          easing: "ease-in-out",
-        },
-      );
-      glow.onfinish = move;
-    };
-    move();
+// Vary the two rhythms independently so neither acts as a metronome.
+let lightFrame;
+function startMarquee() {
+  const ring = document.createElement("div");
+  ring.id = "marquee";
+  ring.setAttribute("aria-hidden", "true");
+  $("machine").append(ring);
+  const lamps = [];
+  function bulb(x, y) {
+    const lamp = document.createElement("div");
+    lamp.style.left = x + "%";
+    lamp.style.top = y + "%";
+    ring.append(lamp);
+    lamps.push(lamp);
   }
+  for (let i = 0; i < 20; i++) bulb(5.35 + i * 4.7, 7);
+  for (let i = 0; i < 5; i++) bulb(98, 15 + i * 17.5);
+  for (let i = 0; i < 20; i++) bulb(94.65 - i * 4.7, 93);
+  for (let i = 0; i < 5; i++) bulb(2, 85 - i * 17.5);
+
+  let last = performance.now(),
+    head = Math.random() * lamps.length;
+  let phase = 0,
+    pulseDuration = 2400,
+    speed = 18,
+    nextChange = 0;
+  function light(now) {
+    const dt = Math.max(0, Math.min(80, now - last));
+    last = now;
+    if (now >= nextChange) {
+      speed = 11 + Math.random() * 15;
+      nextChange = now + 550 + Math.random() * 1050;
+    }
+    head = (head + (dt * speed) / 1000) % lamps.length;
+    lamps.forEach((lamp, i) => {
+      const distance = (head - i + lamps.length) % lamps.length;
+      const strength = Math.max(
+        0,
+        1 - Math.min(distance / 8, lamps.length - distance),
+      );
+      if (strength || lamp.style.opacity !== "0") lamp.style.opacity = strength;
+    });
+    phase += dt / pulseDuration;
+    if (phase >= 1) {
+      phase -= 1;
+      pulseDuration = 2100 + Math.random() * 1600;
+    }
+    action.style.setProperty(
+      "--pulse",
+      (1 - Math.cos(phase * 2 * Math.PI)) / 2,
+    );
+    lightFrame = requestAnimationFrame(light);
+  }
+  light(last);
 }
 function cancel() {
+  cancelAnimationFrame(lightFrame);
+  $("marquee")?.remove();
+  action.style.removeProperty("--pulse");
   clearTimeout(alarm);
   cancelAnimationFrame(frame);
 }
