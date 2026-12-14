@@ -173,6 +173,7 @@ function drawResult(ctx, r) {
   ctx.save();
   ctx.translate(600, 840);
   ctx.transform(1, 0, -0.12, 1, 0, 0);
+  if (r.jackpot) ctx.scale(1.14, 0.78);
   label(r.rank, 0, 22, 240, 570, ink, 42, white);
   label(r.rank, 0, 18, 240, 570, ink, 25);
   label(r.rank, 0, 0, 240, 570, accent, 24);

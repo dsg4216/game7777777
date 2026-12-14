@@ -247,6 +247,11 @@ function reveal(ms, test = false, random = Math.random) {
   r.timeout = ms >= cfg.limit;
   r.secret = secret(ms);
   if (!r.timeout) drawSlot(r, random);
+  if (r.jackpot) {
+    r.timingRank = r.rank;
+    r.rank = "PERFECT";
+    r.color = cfg.colors.yellow;
+  }
   if (!test) record(r);
   screen("spin");
   $("chant").textContent = cfg.lyrics.stop;

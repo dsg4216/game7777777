@@ -831,3 +831,7 @@ footer {
 }
 .example div + div {color:var(--yellow)}
 .example small {display:block;font-size:13px}
+.jackpot .rank {
+  font-size: 3.5em;
+  text-shadow: 0 .055em var(--ink);
+}

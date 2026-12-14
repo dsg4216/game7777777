@@ -106,7 +106,7 @@ function spin(r, done) {
     run = nums.match(/^7*/)[0].length;
   const reels = Array.from($("digits").querySelectorAll("b"));
   const split = nums.length - 3;
-  const [, call, color] = cfg.chances[r.rank] || cfg.chances.normal;
+  const [, call, color] = cfg.chances[r.timingRank || r.rank] || cfg.chances.normal;
   const end = () => {
     body.classList.remove("drawing");
     clearJobs();
@@ -141,7 +141,7 @@ function spin(r, done) {
       if (r.slot && i === split - 1) {
         body.style.setProperty("--chance", color);
         body.classList.add("drawing");
-        if (r.rank === "SSS") body.classList.add("rainbow");
+        if ((r.timingRank || r.rank) === "SSS") body.classList.add("rainbow");
         $("label").textContent = call;
         $("sub").textContent = "7を揃えよう！";
         tone([523, 784, 1047]);

@@ -28,6 +28,14 @@ function bestTen(entries) {
 for (const mode of Object.keys(cfg.modes)) {
   const s = data[mode];
   if (!s) continue;
+  // Every prior jackpot came from the 7.777xxx interval, always SSS.
+  if (s.jackpots && s.ranks.PERFECT === undefined) {
+    s.ranks.PERFECT = s.jackpots;
+    s.ranks.SSS = Math.max(0, (s.ranks.SSS || 0) - s.jackpots);
+    for (const r of [...s.top, ...s.recent]) {
+      if (r.jackpot) r.rank = "PERFECT";
+    }
+  }
   if (!s.rankedByGameTime) {
     const saved = new Map();
     for (const r of [...s.top, ...s.recent]) {
@@ -86,7 +94,7 @@ function help() {
   openPanel(
     "遊び方",
     `<p>体内時計で <b>${seconds(cfg.target)} 秒</b> を狙おう！<br>① モードを選んで START<br>② 数字が消えても心の中でカウント<br>③ ここだと思ったら STOP！</p>
- <p>ゲーム結果で7が7つ揃えばJACKPOT！<br>自己ベストはゲーム結果が目標に最も近い記録です。ランクは実測タイムで決まります。</p>
+ <p>自己ベストはゲーム結果が目標に最も近い記録です。7.777777でSSSを超える「PERFECT」！<br>それ以外のランクは実測タイムで決まります。</p>
  <p>PCではスペースキーでも操作できます。<br>演出はタップでスキップ。15秒で終了し、画面を離れると中断します。</p>
  <p>記録はこの端末内に保存されます。</p>
  <label><input type="checkbox" id="quiet" ${data.quiet ? "checked" : ""}> 演出を短縮する</label>`,
@@ -110,7 +118,7 @@ function records(name) {
       )
       .join("")}</select>
  <p>自己ベスト　${s.count ? gameTime(s.top[0]) + " 秒 " + s.top[0].rank : "—"}<br>JACKPOT　${s.jackpots || 0} 回<br>通算 ${s.count} 回 ／ 平均絶対誤差（実測） ${s.count ? (s.total / s.count).toFixed(3) + " ms" : "—"}</p>
- <details><summary>ランク別獲得回数</summary>${cfg.ranks.map(([, k]) => k + "　" + (s.ranks[k] || 0) + "回").join("<br>")}</details>
+ <details><summary>ランク別獲得回数</summary>PERFECT　${s.ranks.PERFECT || 0}回<br>${cfg.ranks.map(([, k]) => k + "　" + (s.ranks[k] || 0) + "回").join("<br>")}</details>
  ${list("直近10回", s.recent)}${list("ベスト10", s.top)}
  <details><summary>隠し称号　${s.secrets.length} / ${cfg.secrets.length + 2 + cfg.awards.length + Object.keys(cfg.milestones).length}</summary><div id="secrets"></div></details>
  <button id="reset">このモードの記録をリセット</button>`,
