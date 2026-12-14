@@ -111,12 +111,9 @@ function records(name) {
     `<details><summary>${title}</summary>${items.map((r, i) => `<p>${i + 1}. ${gameTime(r)} 秒　${r.rank}<br>${r.award ? r.award + "<br>" : ""}<small>実測 ${seconds(r.ms)} 秒<br>実測誤差 ${delta(r)} 秒<br>${new Date(r.date).toLocaleString("ja-JP")}</small></p>`).join("") || "記録なし"}</details>`;
   openPanel(
     "記録一覧",
-    `<select aria-label="モード" id="filter">${Object.keys(cfg.modes)
-      .map(
-        (m) =>
-          "<option " + (m === name ? "selected" : "") + ">" + m + "</option>",
-      )
-      .join("")}</select>
+    `<div id="filter" role="group" aria-label="記録のモード">${Object.keys(cfg.modes)
+      .map((m) => `<button value="${m}" aria-pressed="${m === name}">${m}</button>`)
+      .join("")}</div>
  <p>自己ベスト　${s.count ? gameTime(s.top[0]) + " 秒 " + s.top[0].rank : "—"}<br>JACKPOT　${s.jackpots || 0} 回<br>通算 ${s.count} 回 ／ 平均絶対誤差（実測） ${s.count ? (s.total / s.count).toFixed(3) + " ms" : "—"}</p>
  <details><summary>ランク別獲得回数</summary>PERFECT　${s.ranks.PERFECT || 0}回<br>${cfg.ranks.map(([, k]) => k + "　" + (s.ranks[k] || 0) + "回").join("<br>")}</details>
  ${list("直近10回", s.recent)}${list("ベスト10", s.top)}
@@ -124,7 +121,13 @@ function records(name) {
  <button id="reset">このモードの記録をリセット</button>`,
   );
   $("secrets").textContent = s.secrets.join(" ／ ") || "未獲得";
-  $("filter").onchange = (e) => records(e.target.value);
+  for (const button of $("filter").children) {
+    button.onclick = () => {
+      if (button.value === name) return;
+      records(button.value);
+      $("filter").querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    };
+  }
   $("reset").onclick = () => {
     if (confirm(name + " の記録と隠し称号をすべて消しますか？")) {
       delete data[name];
