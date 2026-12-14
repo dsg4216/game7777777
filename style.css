@@ -630,3 +630,27 @@ body[data-quiet="true"] * {
 [hidden] {
   display: none !important;
 }
+#play strong {
+  display: inline-block;
+  background: var(--ink);
+  color: white;
+  padding: 0.4em 1.3em;
+  border-radius: 2em;
+  margin-bottom: 1em;
+  letter-spacing: 0.1em;
+}
+.drawing #sub {
+  font-size: 5.4em;
+  box-shadow: 0 0.17em var(--chance);
+}
+.drawing #machine {
+  background: var(--chance);
+}
+.drawing #digits b:nth-last-child(-n + 3),
+[data-state="result"] #digits b:nth-last-child(-n + 3) {
+  background: linear-gradient(#ffcd59, #fff7ba 25% 75%, #ffcd59);
+}
+#result p {
+  font-size: 0.92em;
+}
+[data-state="spin"] h1 {margin-bottom:54em}

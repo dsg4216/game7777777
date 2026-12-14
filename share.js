@@ -40,13 +40,22 @@ function card(r, og = false) {
   text(cfg.title, 235, 72);
   ctx.fillStyle = ink;
   ctx.fillRect(80, 280, 1040, 200);
-  text(seconds(og ? cfg.target : r.ms), 443, 191, yellow);
+  text(og ? seconds(cfg.target) : r.slot || seconds(r.ms), 443, 191, yellow);
   if (og) {
     text("体内時計で、7を揃えよう！", 545, 46);
     return canvas;
   }
-  text(r.mode + "   /   誤差 " + delta(r) + " 秒", 560, 52);
-  text("★  " + r.rank + "  ★", 775, 220, color);
+  text(
+    r.mode +
+      " ／ " +
+      (r.slot ? "下3桁抽選" : "TIME UP") +
+      "　" +
+      (r.award || ""),
+    538,
+    44,
+  );
+  text("実測 " + seconds(r.ms) + " 秒 ／ 誤差 " + delta(r) + " 秒", 606, 44);
+  text("★  " + r.rank + "  ★", 785, 195, color);
   text(r.title, 875, 77);
   text(new Date(r.date).toLocaleString("ja-JP"), 952, 38);
   text(cfg.tags, 1032, 41);

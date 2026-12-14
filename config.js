@@ -1,4 +1,13 @@
 const cfg = {
+  chances: {
+    SSS: [77, "超激アツ！", "#ff327a"],
+    SS: [55, "激アツ！", "#ffcb20"],
+    S: [40, "チャンス！", "#ff4242"],
+    A: [30, "チャンス！", "#ff79b4"],
+    B: [20, "チャンス！", "#52bfff"],
+    normal: [10, "抽選中", "#b9adff"],
+  },
+  awards: ["伝説のママ友", "全ママ友が泣いた", "ラッキーママ友"],
   target: 7777.777,
   limit: 15000,
   modes: { NORMAL: 3000, HARD: 1000, EXTREME: 0 },
@@ -36,5 +45,5 @@ const cfg = {
   intent: "https://twitter.com/intent/tweet",
   tags: "#HeyMommy #ヘイマミー #7777777チャレンジ",
   post: (r) =>
-    `🎰 ${cfg.title}\n⏱ 記録：${seconds(r.ms)}秒\n🎯 誤差：${delta(r)}秒\n🏆 ランク：${r.rank}\n👑 ${r.title}\n🎮 ${r.mode}\nあなたは7を揃えられる？\n${cfg.tags}`,
+    `🎰 ${cfg.title}\n${r.slot ? "🎲 下3桁抽選：" + r.slot + " " + r.award + "\n" : ""}⏱ 実測：${seconds(r.ms)}秒\n🎯 誤差：${delta(r)}秒\n🏆 ランク：${r.rank}\n👑 ${r.title}\n🎮 ${r.mode}\nあなたは7を揃えられる？\n${cfg.tags}`,
 };

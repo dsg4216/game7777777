@@ -78,6 +78,7 @@ function begin(now) {
   start = now;
   wall = Date.now();
   screen("play");
+  $("play").textContent = "自分の感覚でストップ！";
   action.textContent = "STOP";
   links.innerHTML = '<button id="cancel">中断する</button>';
   $("cancel").onclick = abort;
@@ -93,9 +94,43 @@ function begin(now) {
 function tick() {
   const ms = performance.now() - start;
   if (ms >= cfg.limit) return stop(start + ms);
-  if (ms >= cfg.modes[mode]) return display("?.??????");
+  if (ms >= cfg.modes[mode]) {
+    display("?.??????");
+    $("play").innerHTML =
+      "<strong>● 計測中</strong><br>ここだと思ったら STOP！";
+    if (!reduced()) drift();
+    return;
+  }
   display(seconds(ms));
   frame = requestAnimationFrame(tick);
+}
+// Each glow travels independently, without a loop or progress cue.
+function drift() {
+  const cells = Array.from($("digits").querySelectorAll("b"));
+  for (const cell of cells) {
+    if (!cell.animate) continue;
+    const move = () => {
+      if (state !== "play" || !cell.isConnected) return;
+      const tint = Math.random() < 0.5 ? "#ff8abc" : "#53e5ef";
+      const glow = cell.animate(
+        [
+          { boxShadow: "inset 0 0 0 transparent" },
+          {
+            boxShadow: "inset 0 0 5em " + tint,
+            offset: 0.25 + Math.random() * 0.5,
+          },
+          { boxShadow: "inset 0 0 0 transparent" },
+        ],
+        {
+          duration: 850 + Math.random() * 1800,
+          delay: Math.random() * 600,
+          easing: "ease-in-out",
+        },
+      );
+      glow.onfinish = move;
+    };
+    move();
+  }
 }
 function cancel() {
   clearTimeout(alarm);
@@ -120,11 +155,28 @@ function stop(now) {
   cancel();
   reveal(Math.min(ms, cfg.limit));
 }
-function reveal(ms, test = false) {
+function drawSlot(r, random = Math.random) {
+  const [chance] = cfg.chances[r.rank] || cfg.chances.normal;
+  const tail = Array.from({ length: 3 }, () => {
+    if (random() < chance / 100) return "7";
+    return "012345689"[Math.floor(random() * 9)];
+  }).join("");
+  r.slot = (Math.floor(r.ms) / 1000).toFixed(3) + tail;
+  r.jackpot = r.slot === "7.777777";
+  r.award = r.jackpot
+    ? cfg.awards[0]
+    : r.slot.startsWith("7.77777")
+      ? cfg.awards[1]
+      : tail === "777"
+        ? cfg.awards[2]
+        : "";
+}
+function reveal(ms, test = false, random = Math.random) {
   const r = judge(ms);
   r.test = test;
   r.timeout = ms >= cfg.limit;
   r.secret = secret(ms);
+  if (!r.timeout) drawSlot(r, random);
   if (!test) record(r);
   screen("spin");
   tone([330, 220]);
@@ -132,12 +184,14 @@ function reveal(ms, test = false) {
   $("sub").textContent = "RESULT";
   action.textContent = "SKIP";
   links.innerHTML = "";
-  display(seconds(ms).replace(/[0-9]/g, "?"));
+  $("digits").innerHTML = "";
+  display((r.slot || seconds(ms)).replace(/[0-9]/g, "?"));
   spin(r, () => finish(r));
 }
 function finish(r) {
   screen("result");
   celebrate(r);
+  $("label").textContent = r.slot ? "下3桁抽選" : mode;
   $("sub").textContent = r.test
     ? "TEST PLAY"
     : r.timeout
@@ -147,8 +201,8 @@ function finish(r) {
         : "RESULT";
   $("result").innerHTML =
     `<div class="rank">${r.rank}</div><strong>${r.title}</strong>
- <div>${r.secret ? "★ " + r.secret : ["E", "F"].includes(r.rank) ? "リズムを変えて再挑戦！" : ""}</div>
- <p>目標 ${seconds(cfg.target)}秒 ／ 誤差 ${delta(r)}秒<br>${r.error ? r.error.toFixed(3) + "ミリ秒" + (r.diff < 0 ? "早い" : "遅い") : "ぴったり！"}</p>
+ <div>${r.award || (r.secret ? "★ " + r.secret : ["E", "F"].includes(r.rank) ? "リズムを変えて再挑戦！" : "")}</div>
+ <p>実測 ${seconds(r.ms)}秒 ／ 誤差 ${delta(r)}秒<br>目標 ${seconds(cfg.target)}秒 ／ ${r.error ? r.error.toFixed(3) + "ミリ秒" + (r.diff < 0 ? "早い" : "遅い") : "ぴったり！"}</p>
  ${best()}`;
   action.textContent = "もう一度挑戦";
   unlock = performance.now() + 350;

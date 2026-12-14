@@ -101,11 +101,14 @@ function burst(count, stars = false) {
   raf = requestAnimationFrame(draw);
 }
 function spin(r, done) {
-  const value = seconds(r.ms),
+  const value = r.slot || seconds(r.ms),
     nums = value.replace(".", ""),
     run = nums.match(/^7*/)[0].length;
   const reels = Array.from($("digits").querySelectorAll("b"));
+  const split = nums.length - 3;
+  const [chance, call, color] = cfg.chances[r.rank] || cfg.chances.normal;
   const end = () => {
+    body.classList.remove("drawing");
     clearJobs();
     display(value);
     reels.forEach((b, i) => {
@@ -127,13 +130,22 @@ function spin(r, done) {
       b.className = "rolling";
     });
   }, 140);
-  const delay = (i) => 480 + i * 245 + (run >= 6 && i === 6 ? 450 : 0);
+  const delay = (i) =>
+    390 + i * 215 + (i >= split ? 490 : 0) + (run >= 6 && i === 6 ? 450 : 0);
   for (let t = 150; t < delay(nums.length - 1); t += 80)
     later(() => tone([160], 0, 0.045, "triangle"), t);
   reels.forEach((b, i) =>
     later(() => {
       b.firstChild.textContent = nums[i];
       b.className = "locked";
+      if (r.slot && i === split - 1) {
+        body.style.setProperty("--chance", color);
+        body.classList.add("drawing");
+        if (r.rank === "SSS") body.classList.add("rainbow");
+        $("label").textContent = call;
+        $("sub").textContent = "各桁の7出現率 " + chance + "%";
+        tone([523, 784, 1047]);
+      }
       tone([270], 0, 0.08, "triangle");
       if (nums[i] === "7")
         tone(
@@ -148,7 +160,7 @@ function spin(r, done) {
       if (i === 2) body.classList.add("lights");
       if (i === 3) body.classList.add("rainbow");
       if (i === 4) burst(110);
-      if (i === 5) $("sub").textContent = "REACH!!";
+      if (i === 5) $("sub").textContent = "超リーチ！！";
       if (i === 6) burst(100, true);
     }, delay(i)),
   );
@@ -156,7 +168,7 @@ function spin(r, done) {
 }
 function celebrate(r) {
   body.style.setProperty("--rank", r.color);
-  if (r.rank === "SSS" || seconds(r.ms) === "7.777777") {
+  if (r.jackpot) {
     body.className = "rainbow jackpot";
     burst(160);
     burst(65, true);
@@ -166,6 +178,11 @@ function celebrate(r) {
       0.55,
       "triangle",
     );
+  } else if (r.rank === "SSS") {
+    body.className = "rainbow";
+    burst(90);
+    burst(30, true);
+    tone([523, 784, 1047, 1319, 1568], 0.105, 0.5);
   } else if (r.rank === "SS") {
     body.className = "gold";
     burst(120);
