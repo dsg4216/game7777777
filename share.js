@@ -15,14 +15,18 @@ function card(r, og = false) {
     ctx = canvas.getContext("2d");
   canvas.width = 1200;
   canvas.height = og ? 630 : 1200;
-  const { ink, pink, blue, yellow } = cfg.colors;
+  if (!og) {
+    drawResult(ctx, r);
+    return canvas;
+  }
+  const { ink, pink, yellow } = cfg.colors;
   function text(str, y, size, color = ink) {
     ctx.fillStyle = color;
     ctx.font = "1000 " + size + "px Arial, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(str, 600, y, 1040);
   }
-  const color = og ? pink : r.color;
+  const color = pink;
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, 1200, 1200);
   ctx.fillStyle = "#ffffff36";
@@ -40,27 +44,150 @@ function card(r, og = false) {
   text(cfg.title, 235, 72);
   ctx.fillStyle = ink;
   ctx.fillRect(80, 280, 1040, 200);
-  text(og ? seconds(cfg.target) : r.slot || seconds(r.ms), 443, 191, yellow);
-  if (og) {
-    text("体内時計で、7を揃えよう！", 545, 46);
-    return canvas;
-  }
-  text(
-    r.mode +
-      " ／ " +
-      (r.slot ? "ゲーム結果" : "TIME UP") +
-      "　" +
-      (r.award || ""),
-    538,
-    44,
-  );
-  text("実測 " + seconds(r.ms) + " 秒 ／ 誤差 " + delta(r) + " 秒", 606, 44);
-  text("★  " + r.rank + "  ★", 785, 195, color);
-  text(r.title, 875, 77);
-  text(new Date(r.date).toLocaleString("ja-JP"), 952, 38);
-  text(cfg.tags, 1032, 41);
-  text(gameURL(), 1100, 32);
+  text(seconds(cfg.target), 443, 191, yellow);
+  text("体内時計で、7を揃えよう！", 545, 46);
   return canvas;
+}
+function drawResult(ctx, r) {
+  const { ink, pink, blue, yellow } = cfg.colors;
+  const white = "#fff",
+    accent = r.color;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  function paint(fill, stroke, width = 0) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (width) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+  function box(x, y, w, h, rad, fill, line = 0) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, rad);
+    else ctx.rect(x, y, w, h);
+    paint(fill, ink, line);
+  }
+  function label(str, x, y, size, max, fill = ink, outline = 0, stroke = ink) {
+    ctx.font =
+      "900 " + size + 'px Arial, "Hiragino Kaku Gothic ProN", sans-serif';
+    if (outline) {
+      ctx.lineWidth = outline;
+      ctx.strokeStyle = stroke;
+      ctx.strokeText(str, x, y, max);
+    }
+    ctx.fillStyle = fill;
+    ctx.fillText(str, x, y, max);
+  }
+  function star(x, y, radius, color, points = 5, tilt = 0) {
+    ctx.beginPath();
+    for (let i = 0; i < points * 2; i++) {
+      const a = (i * Math.PI) / points + tilt;
+      const d = i % 2 ? radius * (points === 4 ? 0.29 : 0.54) : radius;
+      ctx.lineTo(x + Math.sin(a) * d, y - Math.cos(a) * d);
+    }
+    ctx.closePath();
+    paint(color, ink, Math.max(4, radius * 0.09));
+  }
+
+  // Sunburst and confetti stay clear of the central score.
+  ctx.fillStyle = "#fff5cc";
+  ctx.fillRect(0, 0, 1200, 1200);
+  for (let i = 0; i < 20; i++) {
+    const a = (i * Math.PI) / 10;
+    ctx.beginPath();
+    ctx.moveTo(600, 525);
+    ctx.arc(600, 525, 1000, a, a + Math.PI / 20);
+    paint(
+      r.jackpot
+        ? ["#ffb3cc", "#ffe769", "#a1f5ef", "#d5bbff"][i % 4]
+        : "#ffe999",
+    );
+  }
+  for (let i = 0; i < 42; i++) {
+    ctx.save();
+    ctx.translate(
+      i % 2 ? 1190 - ((i * 41) % 205) : 10 + ((i * 41) % 205),
+      (i * 137) % 1200,
+    );
+    ctx.rotate(i * 1.7);
+    ctx.fillStyle = [pink, blue, ink, accent][i % 4];
+    ctx.fillRect(-7, -19, 14, 38);
+    ctx.restore();
+  }
+  box(365, 46, 470, 78, 39, ink);
+  label("Hey!Mommy!  ×  " + r.mode, 600, 88, 36, 405, white);
+  label(cfg.title, 600, 200, 76, 1040, blue, 24, white);
+  label(cfg.title, 600, 190, 76, 1040, ink, 5);
+  star(280, 85, 49, yellow, 5, -0.23);
+  star(921, 83, 46, blue, 4);
+
+  // Reels use the game result, never the measured time for the rank.
+  const score = r.slot || seconds(r.ms);
+  const count = score.length - 1;
+  const width = 962 / count;
+  box(48, 307, 1104, 328, 62, ink);
+  box(48, 286, 1104, 328, 62, pink, 13);
+  box(86, 324, 1028, 252, 30, ink);
+  for (let i = 0; i < 25; i++) {
+    for (const y of [306, 594]) {
+      ctx.beginPath();
+      ctx.arc(108 + i * 41, y, 10, 0, 2 * Math.PI);
+      paint("#fffceb", "#ffcd22", 3);
+    }
+  }
+  let x = 99;
+  for (const digit of score) {
+    if (digit === ".") {
+      ctx.beginPath();
+      ctx.arc(x + 20, 535, 14, 0, 2 * Math.PI);
+      paint(white);
+      x += 40;
+      continue;
+    }
+    box(x + 4, 338, width - 8, 224, 15, "#e0daed");
+    box(x + 4, 352, width - 8, 195, 12, white);
+    label(
+      digit,
+      x + width / 2,
+      461,
+      205,
+      width - 23,
+      digit === "7" ? pink : ink,
+      6,
+      digit === "7" ? pink : ink,
+    );
+    x += width;
+  }
+  const headline = r.jackpot ? "JACKPOT!!" : r.slot ? "ゲーム結果" : "TIME UP";
+  box(435, 254, 330, 73, 36, yellow, 8);
+  label(headline, 600, 292, 42, 287);
+  star(161, 797, 87, yellow, 5, -0.23);
+  star(1039, 809, 87, pink, 5, 0.25);
+  star(275, 712, 42, blue, 4);
+  star(937, 699, 39, yellow, 4);
+  box(506, 656, 188, 58, 29, ink);
+  label("R A N K", 600, 687, 34, 157, white);
+  ctx.save();
+  ctx.translate(600, 840);
+  ctx.transform(1, 0, -0.12, 1, 0, 0);
+  label(r.rank, 0, 22, 240, 570, ink, 42, white);
+  label(r.rank, 0, 18, 240, 570, ink, 25);
+  label(r.rank, 0, 0, 240, 570, accent, 24);
+  ctx.restore();
+  const title = r.award || r.title;
+  label(title, 600, 1003, 67, 1040, ink, 17, white);
+  label(title, 600, 1003, 67, 1040, ink, 3);
+  box(104, 1070, 992, 94, 47, blue, 8);
+  label(
+    "実測 " + seconds(r.ms) + "秒    ／    誤差 " + delta(r) + "秒",
+    600,
+    1121,
+    45,
+    914,
+  );
 }
 function postText(r) {
   return cfg.post(r) + "\n" + gameURL();
