@@ -245,8 +245,7 @@ function finish(r) {
   links.innerHTML =
     '<button id="tweet">𝕏 で共有</button><button id="png">画像保存</button><button id="back">タイトルへ</button>';
   $("back").onclick = home;
-  $("tweet").onclick = () => tweet(r);
-  $("png").onclick = () => picture(r);
+  bindSharing(r);
 }
 function press() {
   const now = performance.now();

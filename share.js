@@ -1,7 +1,7 @@
 function gameURL() {
   return cfg.url || location.origin + location.pathname;
 }
-function tweet(r) {
+function textIntent(r) {
   window.open(
     cfg.intent +
       "?" +
@@ -62,21 +62,86 @@ function card(r, og = false) {
   text(gameURL(), 1100, 32);
   return canvas;
 }
-function picture(r) {
-  const c = card(r),
-    src = c.toDataURL("image/png");
+function postText(r) {
+  return cfg.post(r) + "\n" + gameURL();
+}
+
+// Prepare the PNG before the tap so mobile browsers retain user activation.
+function bindSharing(r) {
+  const button = $("tweet");
+  const save = $("png");
+  let file;
+  button.onclick = async () => {
+    if (!file) return textIntent(r);
+    try {
+      await navigator.share({ files: [file], text: postText(r) });
+    } catch (error) {
+      if (error.name !== "AbortError" && button.isConnected)
+        picture(r, file, true);
+    }
+  };
+  save.onclick = () => picture(r, file);
+  if (!navigator.share || !navigator.canShare || !window.File) return;
+  button.disabled = true;
+  try {
+    card(r).toBlob((blob) => {
+      button.disabled = false;
+      if (!button.isConnected || !blob) return;
+      try {
+        const png = new File([blob], "7777777.png", { type: "image/png" });
+        if (!navigator.canShare({ files: [png] })) return;
+        file = png;
+        button.textContent = "𝕏 画像付き共有";
+        if (!navigator.canShare({ files: [png], text: postText(r) }))
+          button.onclick = () => picture(r, file, true);
+      } catch {
+        file = undefined;
+        button.textContent = "𝕏 で共有";
+      }
+    }, "image/png");
+  } catch {
+    button.disabled = false;
+  }
+}
+
+function picture(r, file, failed = false) {
+  const src = card(r).toDataURL("image/png");
   openPanel(
     "結果画像",
-    '<img alt="結果カード" id="preview"><p>画像を長押しして保存できます</p><a id="download" download="7777777.png">PNGを保存</a><button hidden id="share">画像を共有</button>',
+    `
+    ${failed ? "<p>画像と投稿文を一緒に共有できませんでした。画像を保存し、Xで添付してください。</p>" : ""}
+    <img alt="結果カード" id="preview">
+    <p>画像を長押しして保存できます</p>
+    <a id="download" download="7777777.png">PNGを保存</a>
+    <button hidden id="share">画像のみ共有</button>
+    <button id="copyPost">投稿文をコピー</button>
+    <button id="textPost">𝕏 で投稿文を開く</button>
+    <textarea hidden id="manualPost" readonly aria-label="投稿文"></textarea>`,
   );
   $("preview").src = $("download").href = src;
-  const btn = $("share");
-  c.toBlob((blob) => {
-    if (!blob || !navigator.share || !navigator.canShare) return;
-    const files = [new File([blob], "7777777.png", { type: "image/png" })];
-    if (navigator.canShare({ files })) {
-      btn.hidden = false;
-      btn.onclick = () => navigator.share({ files }).catch(() => {});
+  $("textPost").onclick = () => textIntent(r);
+  const copy = $("copyPost"),
+    manual = $("manualPost");
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(postText(r));
+      copy.textContent = "コピーしました";
+    } catch {
+      manual.hidden = false;
+      manual.value = postText(r);
+      manual.select();
     }
-  });
+  };
+  const btn = $("share");
+  if (file) {
+    btn.hidden = false;
+    btn.onclick = async () => {
+      try {
+        await navigator.share({ files: [file] });
+      } catch (error) {
+        if (error.name !== "AbortError")
+          btn.textContent = "画像を保存してください";
+      }
+    };
+  }
 }
