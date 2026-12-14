@@ -107,26 +107,50 @@ function tick() {
   display(seconds(ms));
   frame = requestAnimationFrame(tick);
 }
-// Vary the two rhythms independently so neither acts as a metronome.
-let lightFrame;
-function startMarquee() {
+// One clockwise loop for both the unlit bulbs and the moving light.
+// Each corner has a single bulb halfway around the quarter-circle.
+function buildMarquee() {
   const ring = document.createElement("div");
   ring.id = "marquee";
   ring.setAttribute("aria-hidden", "true");
-  $("machine").append(ring);
   const lamps = [];
   function bulb(x, y) {
     const lamp = document.createElement("div");
-    lamp.style.left = x + "%";
-    lamp.style.top = y + "%";
+    lamp.style.left = x;
+    lamp.style.top = y;
+    const glow = document.createElement("div");
+    lamp.append(glow);
     ring.append(lamp);
-    lamps.push(lamp);
+    lamps.push(glow);
   }
-  for (let i = 0; i < 20; i++) bulb(5.35 + i * 4.7, 7);
-  for (let i = 0; i < 5; i++) bulb(98, 15 + i * 17.5);
-  for (let i = 0; i < 20; i++) bulb(94.65 - i * 4.7, 93);
-  for (let i = 0; i < 5; i++) bulb(2, 85 - i * 17.5);
+  const inset = 1.85;
+  const radius = 2.5;
+  const corner = inset + radius * (1 - Math.SQRT1_2);
+  const near = corner + "em";
+  const far = "calc(100% - " + near + ")";
+  const edge = inset + "em";
+  const opposite = "calc(100% - " + edge + ")";
+  // Interpolate between the corner centers, including the closing left edge.
+  function along(i, count) {
+    const t = i / count;
+    return "calc(" + (100 * t) + "% + " + (corner * (1 - 2 * t)) + "em)";
+  }
+  bulb(near, near);
+  for (let i = 1; i < 20; i++) bulb(along(i, 20), edge);
+  bulb(far, near);
+  for (let i = 1; i < 5; i++) bulb(opposite, along(i, 5));
+  bulb(far, far);
+  for (let i = 19; i > 0; i--) bulb(along(i, 20), opposite);
+  bulb(near, far);
+  for (let i = 4; i > 0; i--) bulb(edge, along(i, 5));
+  $("machine").append(ring);
+  return lamps;
+}
 
+const lamps = buildMarquee();
+// Vary the two rhythms independently so neither acts as a metronome.
+let lightFrame;
+function startMarquee() {
   let last = performance.now(),
     head = Math.random() * lamps.length;
   let phase = 0,
@@ -164,7 +188,7 @@ function startMarquee() {
 }
 function cancel() {
   cancelAnimationFrame(lightFrame);
-  $("marquee")?.remove();
+  lamps.forEach(lamp => lamp.style.removeProperty("opacity"));
   action.style.removeProperty("--pulse");
   clearTimeout(alarm);
   cancelAnimationFrame(frame);
