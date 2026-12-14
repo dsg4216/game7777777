@@ -69,6 +69,7 @@ function home() {
       }),
   );
   $("best").innerHTML = icon("cup") + best();
+  if (mode === "EXTREME") $("cue").textContent = "押した瞬間に計測スタート！";
   action.textContent = "START";
   links.innerHTML = original;
   $("help").onclick = help;
@@ -90,6 +91,11 @@ function begin(now) {
   tone([660, 990]);
   if (!reduced()) startMarquee();
   tick();
+  if (mode === "EXTREME") {
+    body.classList.add("go");
+    $("play").insertAdjacentHTML("afterbegin", '<div id="goSignal" role="status">GO!</div>');
+    goTimer = setTimeout(endSignal, 850);
+  }
   alarm = setTimeout(
     () => stop(Math.max(start + cfg.limit, performance.now())),
     Math.ceil(Math.max(0, cfg.limit - performance.now() + start)),
@@ -186,7 +192,14 @@ function startMarquee() {
   }
   light(last);
 }
+let goTimer;
+function endSignal() {
+  body.classList.remove("go");
+  $("goSignal")?.remove();
+}
 function cancel() {
+  clearTimeout(goTimer);
+  endSignal();
   cancelAnimationFrame(lightFrame);
   lamps.forEach(lamp => lamp.style.removeProperty("opacity"));
   action.style.removeProperty("--pulse");

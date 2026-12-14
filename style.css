@@ -762,3 +762,26 @@ body[data-quiet="true"] * {
   text-shadow:0 .08em white;
 }
 #chant {position:relative;z-index:6}
+
+/* EXTREME starts on press, with no countdown. */
+#goSignal {
+  color: var(--pink);
+  font: italic 1000 4.9em/1.2 Arial, sans-serif;
+  -webkit-text-stroke: .065em var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 .055em var(--ink), 0 .11em var(--blue);
+  transform: rotate(-6deg);
+  animation: go-pop .85s ease-out both;
+}
+.go #marquee > div {
+  animation: go-lights .65s ease-out;
+}
+@keyframes go-pop {
+  0% { transform: rotate(-6deg) scale(1.18); }
+  25%, 78% { transform: rotate(-6deg); opacity: 1; }
+  100% { transform: rotate(-6deg) scale(.94); opacity: 0; }
+}
+@keyframes go-lights {
+  0%, 30% { background: white; box-shadow: 0 0 1.4em .65em var(--yellow); }
+  100% { background: #fffde178; box-shadow: 0 0 0 transparent; }
+}
