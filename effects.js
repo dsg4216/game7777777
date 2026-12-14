@@ -16,23 +16,60 @@ function soundLabel() {
     "サウンド " + (data.sound ? "ON" : "OFF"),
   );
 }
-let audio;
-function tone(notes, step = 0.09, length = 0.16, wave = "sine") {
+let audio, pendingCue;
+const voices = new Set();
+
+function silence() {
+  pendingCue = null;
+  for (const osc of voices) osc.stop();
+  voices.clear();
+}
+
+// Touch browsers may grant audio playback only on release.
+function resumeSound() {
   if (!data.sound) return;
   try {
-    audio ??= new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state === "suspended") audio.resume().catch(() => {});
+    if (!audio || audio.state === "closed") {
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      audio.onstatechange = flushCue;
+    }
+    if (audio.state !== "running") audio.resume().then(flushCue).catch(() => {});
+    else flushCue();
+  } catch { /* Timing must work without Web Audio. */ }
+}
+function flushCue() {
+  if (!pendingCue || audio.state !== "running") return;
+  const cue = pendingCue;
+  pendingCue = null;
+  if (data.sound && !document.hidden && performance.now() < cue.expires)
+    tone(cue.notes, 0.115, 0.21, "sine", true);
+}
+function playCue(notes) {
+  silence();
+  pendingCue = {notes, expires: performance.now() + 600};
+  resumeSound();
+}
+function tone(notes, step = 0.09, length = 0.16, wave = "sine", clearTone = false) {
+  if (!data.sound || audio?.state !== "running") return;
+  try {
+    const onset = audio.currentTime + 0.008;
     notes.forEach((freq, i) => {
       const osc = audio.createOscillator(),
         gain = audio.createGain(),
-        t = audio.currentTime + i * step;
+        t = onset + i * step;
       osc.type = wave;
       osc.frequency.value = freq;
       osc.connect(gain);
       gain.connect(audio.destination);
-      gain.gain.setValueAtTime(0.07, t);
+      if (clearTone) {
+        gain.gain.setValueAtTime(0, t);
+        gain.gain.linearRampToValueAtTime(0.13, t + 0.005);
+        gain.gain.setValueAtTime(0.13, t + length * 0.45);
+      } else gain.gain.setValueAtTime(0.07, t);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+      osc.onended = () => voices.delete(osc);
       osc.start(t);
+      voices.add(osc);
       osc.stop(t + length);
     });
   } catch {}

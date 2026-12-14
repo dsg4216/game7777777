@@ -77,6 +77,7 @@ function home() {
   $("help").insertAdjacentHTML("afterbegin", icon("help"));
   $("history").insertAdjacentHTML("afterbegin", icon("chart"));
 }
+let lastSecond;
 function begin(now) {
   clean();
   start = now;
@@ -88,7 +89,8 @@ function begin(now) {
   $("cancel").onclick = abort;
   $("label").textContent = mode;
   $("sub").textContent = "目標 " + seconds(cfg.target) + " 秒";
-  tone([660, 990]);
+  lastSecond = 0;
+  playCue([660, 990]);
   if (!reduced()) startMarquee();
   tick();
   if (mode === "EXTREME") {
@@ -104,6 +106,13 @@ function begin(now) {
 function tick() {
   const ms = performance.now() - start;
   if (ms >= cfg.limit) return stop(start + ms);
+  const second = Math.floor(ms / 1000);
+  if (mode === "NORMAL" && second > lastSecond) {
+    lastSecond = second;
+    // Do not replay missed beats after a delayed frame.
+    if (second * 1000 <= cfg.modes[mode] && ms % 1000 < 120)
+      tone([880], 0, 0.105, "sine", true);
+  }
   if (ms >= cfg.modes[mode]) {
     display("?.??????");
     $("play").innerHTML =
@@ -198,6 +207,7 @@ function endSignal() {
   $("goSignal")?.remove();
 }
 function cancel() {
+  silence();
   clearTimeout(goTimer);
   endSignal();
   cancelAnimationFrame(lightFrame);
@@ -255,6 +265,7 @@ function reveal(ms, test = false, random = Math.random) {
   if (!test) record(r);
   screen("spin");
   $("chant").textContent = cfg.lyrics.stop;
+  resumeSound();
   tone([330, 220]);
   $("label").textContent = mode;
   $("sub").textContent = "RESULT";
@@ -302,6 +313,8 @@ action.onpointerdown = (e) => {
     press();
   }
 };
+action.addEventListener("pointerup", resumeSound);
+action.addEventListener("touchend", resumeSound, { passive: true });
 action.onclick = (e) => {
   if (e.detail === 0) press();
 };
@@ -335,7 +348,8 @@ $("sound").onclick = () => {
   data.sound = !data.sound;
   save();
   soundLabel();
-  tone([660, 880]);
+  if (data.sound) playCue([660, 880]);
+  else silence();
 };
 body.dataset.quiet = !!data.quiet;
 decorate();
