@@ -100,10 +100,13 @@ function burst(count, stars = false) {
   }
   raf = requestAnimationFrame(draw);
 }
+function reelResult(r) {
+  const value = r.slot || seconds(r.ms);
+  const nums = value.replace(".", "");
+  return { value, nums, run: nums.match(/^7*/)[0].length };
+}
 function spin(r, done) {
-  const value = r.slot || seconds(r.ms),
-    nums = value.replace(".", ""),
-    run = nums.match(/^7*/)[0].length;
+  const { value, nums, run } = reelResult(r);
   const reels = Array.from($("digits").querySelectorAll("b"));
   const split = nums.length - 3;
   const [, call, color] = cfg.chances[r.rank] || cfg.chances.normal;
