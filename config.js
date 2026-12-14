@@ -1,3 +1,8 @@
+// 下3桁が777になる確率（%）から、独立した各桁で7を引く確率（%）を求める。
+function reelChance(triplePercent, message, color) {
+  return [100 * Math.cbrt(triplePercent / 100), message, color];
+}
+
 const cfg = {
   lyrics: {
     start: ["SAY ヤホ ハピ GO GO！", "ナナナ LET’S PARTY！", "ココから！"],
@@ -36,12 +41,16 @@ const cfg = {
   },
   milestones: { 7: "EVERY DAY PARTY PARTY", 77: "WONDER STORY WORLD" },
   chances: {
-    SSS: [77, "超激アツ！", "#ff327a"],
-    SS: [55, "激アツ！", "#ffcb20"],
-    S: [40, "チャンス！", "#ff4242"],
-    A: [30, "チャンス！", "#ff79b4"],
-    B: [20, "チャンス！", "#52bfff"],
-    normal: [10, "回転中", "#b9adff"],
+    SSS: reelChance(80, "超激アツ！", "#ff327a"),
+    SS: reelChance(70, "激アツ！", "#ffcb20"),
+    S: reelChance(50, "チャンス！", "#ff4242"),
+    A: reelChance(30, "チャンス！", "#ff79b4"),
+    B: reelChance(20, "チャンス！", "#52bfff"),
+    C: reelChance(10, "回転中", "#b9adff"),
+    D: reelChance(5, "回転中", "#b9adff"),
+    E: reelChance(3, "回転中", "#b9adff"),
+    F: reelChance(1, "回転中", "#b9adff"),
+    normal: reelChance(0.1, "回転中", "#b9adff"),
   },
   awards: [
     "ナナナNO.1！！",
