@@ -66,8 +66,7 @@ function help() {
     `<p>体内時計で <b>${seconds(cfg.target)} 秒</b> を狙おう！<br>① モードを選んで START<br>② 数字が消えても心の中でカウント<br>③ ここだと思ったら STOP！</p>
  <p>ゲーム結果で7が7つ揃えばJACKPOT！<br>ランクと自己ベストは実測タイムで決まります。</p>
  <p>PCではスペースキーでも操作できます。<br>演出はタップでスキップ。15秒で終了し、画面を離れると中断します。</p>
- <details><summary>ランクと絶対誤差</summary>${cfg.ranks.map(([n, k, t]) => k + "　" + (isFinite(n) ? n + "ms以内" : "それ以上") + "　" + t).join("<br>")}</details>
- <p>計測の細かさは端末・ブラウザによって異なります。記録はこの端末内に保存されます。</p>
+ <p>記録はこの端末内に保存されます。</p>
  <label><input type="checkbox" id="quiet" ${data.quiet ? "checked" : ""}> 演出を短縮する</label>`,
   );
   $("quiet").onchange = (e) => {
