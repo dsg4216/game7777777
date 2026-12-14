@@ -10,7 +10,7 @@ const cfg = {
   awards: ["伝説のママ友", "全ママ友が泣いた", "ラッキーママ友"],
   target: 7777.777,
   limit: 15000,
-  modes: { NORMAL: 3000, HARD: 1000, EXTREME: 0 },
+  modes: { NORMAL: 3000, EXTREME: 0 },
   colors: {
     pink: "#ff327a",
     ink: "#241943",
